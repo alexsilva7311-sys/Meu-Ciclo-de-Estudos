@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Ciclo de Estudos</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: radial-gradient(circle at top, #1a1f2e 0%, #0f1115 60%);
+            color: #ffffff;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 20px;
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .top-grid,
+        .metas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .card,
+        .stats {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 30px;
+            border-radius: 20px;
+            transition: 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover,
+        .stats:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .materia {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.6);
+        }
+
+        .total-card h3 {
+            opacity: 0.7;
+            font-weight: 500;
+        }
+
+        .big-number {
+            font-size: 54px;
+            font-weight: 800;
+            margin-top: 15px;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .meta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .meta-percent {
+            font-size: 30px;
+            font-weight: 700;
+            color: #2ecc71;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            overflow: hidden;
+            height: 14px;
+            margin-top: 12px;
+        }
+
+        .progress {
+            height: 14px;
+            border-radius: 30px;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        .small {
+            font-size: 13px;
+            color: #b0b3b8;
+            margin-top: 8px;
+        }
+
+        .reset-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4);
+            transition: 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Modal botão */
+        .modal-btn {
+            margin-top: 15px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .card-historico {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 10px;
+        }
+
+        @media(max-width:900px) {
+            header {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>Meu Ciclo de Estudos</header>
+
+    <div class="container">
+
+        <div class="top-grid">
+
+            <div class="card">
+                <div class="materia" id="materiaAtual"></div>
+                <button class="btn" id="botaoPrincipal" onclick="concluir()">
+                    Concluído (50 min)
+                </button>
+            </div>
+
+            <div class="card total-card">
+                <h3>Total Geral</h3>
+                <div class="big-number" id="totalHoras"></div>
+            </div>
+
+        </div>
+
+        <div class="metas-grid">
+
+            <div class="stats">
+                <div class="meta-header">
+                    <h3>Meta Semanal (15h)</h3>
+                    <div class="meta-percent" id="percentSemanal">0%</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="barraSemanal"></div>
+                </div>
+                <div class="small" id="textoSemanal"></div>
+            </div>
+
+            <div class="stats">
+                <div class="meta-header">
+                    <h3>Meta Mensal (60h)</h3>
+                    <div class="meta-percent" id="percentMensal">0%</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="barraMensal"></div>
+                </div>
+                <div class="small" id="textoMensal"></div>
+            </div>
+
+            <div class="stats">
+                <div class="meta-header">
+                    <h3>Meta Final (1095h)</h3>
+                    <div class="meta-percent" id="percentFinal">0%</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="barraFinal"></div>
+                </div>
+                <div class="small" id="textoFinal"></div>
+            </div>
+
+        </div>
+
+        <button class="btn" onclick="toggleHistorico()">📊 Ver Histórico</button>
+        <button class="btn" onclick="verHistoricoMetas()">🏆 Ver Histórico de Metas</button>
+
+    </div>
+
+    <button class="reset-btn" onclick="resetar()">Resetar Tudo</button>
+
+    <script>
+
+        let historico = JSON.parse(localStorage.getItem("historico")) || [];
+        let historicoMetas = JSON.parse(localStorage.getItem("historicoMetas")) || [];
+
+        const ciclo = [
+            "Direito Tributário",
+            "Português",
+            "Inglês",
+            "Revisão",
+            "Direito Administrativo",
+            "Contabilidade Geral",
+            "Inglês",
+            "Revisão"
+        ];
+
+        let indiceAtual = parseInt(localStorage.getItem("indiceAtual")) || 0;
+        let totalMinutos = parseInt(localStorage.getItem("totalMinutos")) || 0;
+        let minutosSemana = parseInt(localStorage.getItem("minutosSemana")) || 0;
+        let minutosMes = parseInt(localStorage.getItem("minutosMes")) || 0;
+
+        const metaSemanal = 15 * 60;
+        const metaMensal = 60 * 60;
+        const metaFinal = 1095 * 60;
+
+        function formatarTempo(minutosTotais) {
+            let horas = Math.floor(minutosTotais / 60);
+            let minutos = minutosTotais % 60;
+            return horas + ":" + minutos.toString().padStart(2, "0") + "h";
+        }
+
+        function mostrarMateria() {
+            const materia = ciclo[indiceAtual];
+            const botao = document.getElementById("botaoPrincipal");
+
+            document.getElementById("materiaAtual").textContent = materia;
+
+            if (materia === "Revisão") {
+                botao.textContent = "Concluído";
+            } else {
+                botao.textContent = "Concluído (50 min)";
+            }
+        }
+
+        function concluir() {
+            const botao = document.getElementById("botaoPrincipal");
+
+            if (botao.disabled) return; // evita clique duplo
+            botao.disabled = true;
+
+            const materia = ciclo[indiceAtual];
+            let hoje = new Date().toLocaleDateString("pt-BR");
+
+            historico.push({ materia: materia, data: hoje });
+            localStorage.setItem("historico", JSON.stringify(historico));
+
+            if (materia !== "Revisão") {
+                totalMinutos += 50;
+                minutosSemana += 50;
+                minutosMes += 50;
+
+                localStorage.setItem("totalMinutos", totalMinutos);
+                localStorage.setItem("minutosSemana", minutosSemana);
+                localStorage.setItem("minutosMes", minutosMes);
+            }
+
+            indiceAtual = (indiceAtual + 1) % ciclo.length;
+            localStorage.setItem("indiceAtual", indiceAtual);
+
+            atualizarDashboard();
+            mostrarMateria();
+
+            setTimeout(() => {
+                botao.disabled = false;
+            }, 1000);
+        }
+
+        /* =========================
+           DETECÇÃO DE SEMANA
+        ========================= */
+
+        function getAnoSemanaAtual() {
+            const hoje = new Date();
+            const copia = new Date(hoje); // cria cópia
+            const dia = copia.getDay();
+            const diff = copia.getDate() - dia + (dia === 0 ? -6 : 1);
+            copia.setDate(diff);
+
+            const inicioAno = new Date(copia.getFullYear(), 0, 1);
+            const dias = Math.floor((copia - inicioAno) / (24 * 60 * 60 * 1000));
+            const semana = Math.ceil((dias + 1) / 7);
+
+            return `${copia.getFullYear()}-S${semana}`;
+        }
+
+        function verificarMudancaSemana() {
+            const semanaAtual = getAnoSemanaAtual();
+            const semanaSalva = localStorage.getItem("semanaSalva");
+
+            if (!semanaSalva) {
+                localStorage.setItem("semanaSalva", semanaAtual);
+                return;
+            }
+
+            if (semanaAtual !== semanaSalva) {
+
+                const bateu = minutosSemana >= metaSemanal;
+
+                salvarHistoricoMeta("Semanal", semanaSalva, minutosSemana, metaSemanal, bateu);
+
+                mostrarModalMeta("Meta Semanal", minutosSemana, metaSemanal, bateu);
+
+                minutosSemana = 0;
+                localStorage.setItem("minutosSemana", 0);
+                localStorage.setItem("semanaSalva", semanaAtual);
+            }
+        }
+
+        /* =========================
+           DETECÇÃO DE MÊS
+        ========================= */
+
+        function getAnoMesAtual() {
+            const hoje = new Date();
+            return `${hoje.getFullYear()}-${hoje.getMonth() + 1}`;
+        }
+
+        function verificarMudancaMes() {
+            const mesAtual = getAnoMesAtual();
+            const mesSalvo = localStorage.getItem("mesSalvo");
+
+            if (!mesSalvo) {
+                localStorage.setItem("mesSalvo", mesAtual);
+                return;
+            }
+
+            if (mesAtual !== mesSalvo) {
+
+                const bateu = minutosMes >= metaMensal;
+
+                salvarHistoricoMeta("Mensal", mesSalvo, minutosMes, metaMensal, bateu);
+
+                mostrarModalMeta("Meta Mensal", minutosMes, metaMensal, bateu);
+
+                minutosMes = 0;
+                localStorage.setItem("minutosMes", 0);
+                localStorage.setItem("mesSalvo", mesAtual);
+            }
+        }
+
+        /* =========================
+           HISTÓRICO DE METAS
+        ========================= */
+
+        function salvarHistoricoMeta(tipo, periodo, minutos, meta, bateu) {
+            historicoMetas.push({
+                tipo,
+                periodo,
+                minutos,
+                meta,
+                bateu,
+                data: new Date().toLocaleDateString("pt-BR")
+            });
+
+            localStorage.setItem("historicoMetas", JSON.stringify(historicoMetas));
+        }
+
+        function verHistoricoMetas() {
+            historicoMetas = JSON.parse(localStorage.getItem("historicoMetas")) || [];
+
+            let conteudo = "<h3>Histórico de Metas</h3><br>";
+
+            if (historicoMetas.length === 0) {
+                conteudo += "Nenhuma meta registrada ainda.";
+            } else {
+                historicoMetas.slice().reverse().forEach(item => {
+                    conteudo += `
+            ${item.data} - ${item.tipo}<br>
+            Estudado: ${formatarTempo(item.minutos)}<br>
+            Meta: ${formatarTempo(item.meta)}<br>
+            Resultado: ${item.bateu ? "✅ Bateu" : "❌ Não bateu"}
+            <hr>`;
+                });
+            }
+
+            mostrarModalPersonalizado(conteudo);
+        }
+
+        /* =========================
+           MODAL PROFISSIONAL
+        ========================= */
+
+        function mostrarModalMeta(titulo, minutos, meta, bateu) {
+
+            let mensagem = `
+        <h2>${titulo}</h2>
+        <p>Você estudou <strong>${formatarTempo(minutos)}</strong></p>
+        <p>Meta era <strong>${formatarTempo(meta)}</strong></p>
+        <h3>${bateu ? "🎉 Meta atingida!" : "⚠️ Meta não atingida!"}</h3>
+    `;
+
+            mostrarModalPersonalizado(mensagem);
+        }
+
+        function mostrarModalPersonalizado(conteudo) {
+
+            let modal = document.createElement("div");
+            modal.style.position = "fixed";
+            modal.style.top = "0";
+            modal.style.left = "0";
+            modal.style.width = "100%";
+            modal.style.height = "100%";
+            modal.style.backgroundColor = "rgba(0,0,0,0.6)";
+            modal.style.display = "flex";
+            modal.style.alignItems = "center";
+            modal.style.justifyContent = "center";
+            modal.style.zIndex = "9999";
+
+            let caixa = document.createElement("div");
+            caixa.style.background = "#1a1d24";
+            caixa.style.color = "#e4e6eb";
+            caixa.style.border = "1px solid #2a2f3a";
+            caixa.style.padding = "30px";
+            caixa.style.borderRadius = "12px";
+            caixa.style.width = "90%";
+            caixa.style.maxWidth = "400px";
+            caixa.style.textAlign = "center";
+            caixa.style.maxHeight = "80vh";
+            caixa.style.overflowY = "auto";
+
+            caixa.innerHTML = conteudo + "<br><br><button onclick='this.closest(\"div\").parentNode.remove()'>Fechar</button>";
+
+            modal.onclick = function (e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            }
+            modal.appendChild(caixa);
+            document.body.appendChild(modal);
+        }
+
+        /* =========================
+           DASHBOARD
+        ========================= */
+
+        function atualizarDashboard() {
+
+            document.getElementById("totalHoras").textContent =
+                formatarTempo(totalMinutos);
+
+            /* ================= SEMANAL ================= */
+
+            let percSem = (minutosSemana / metaSemanal) * 100;
+            if (percSem > 100) percSem = 100;
+
+            document.getElementById("barraSemanal").style.width = percSem + "%";
+            document.getElementById("percentSemanal").textContent = percSem.toFixed(0) + "%";
+
+            let faltaSem = metaSemanal - minutosSemana;
+            if (faltaSem < 0) faltaSem = 0;
+
+            document.getElementById("textoSemanal").textContent =
+                formatarTempo(minutosSemana) + " estudadas • Faltam " + formatarTempo(faltaSem);
+
+
+            /* ================= MENSAL ================= */
+
+            let percMes = (minutosMes / metaMensal) * 100;
+            if (percMes > 100) percMes = 100;
+
+            document.getElementById("barraMensal").style.width = percMes + "%";
+            document.getElementById("percentMensal").textContent = percMes.toFixed(0) + "%";
+
+            let faltaMes = metaMensal - minutosMes;
+            if (faltaMes < 0) faltaMes = 0;
+
+            document.getElementById("textoMensal").textContent =
+                formatarTempo(minutosMes) + " estudadas • Faltam " + formatarTempo(faltaMes);
+
+
+            /* ================= FINAL ================= */
+
+            let percFinal = (totalMinutos / metaFinal) * 100;
+            if (percFinal > 100) percFinal = 100;
+
+            document.getElementById("barraFinal").style.width = percFinal + "%";
+            document.getElementById("percentFinal").textContent = percFinal.toFixed(0) + "%";
+
+            let faltaFinal = metaFinal - totalMinutos;
+            if (faltaFinal < 0) faltaFinal = 0;
+
+            document.getElementById("textoFinal").textContent =
+                formatarTempo(totalMinutos) + " estudadas • Faltam " + formatarTempo(faltaFinal);
+        }
+        function toggleHistorico() {
+
+            historico = JSON.parse(localStorage.getItem("historico")) || [];
+
+            if (historico.length === 0) {
+                mostrarModalPersonalizado("Nenhum estudo registrado ainda.");
+                return;
+            }
+
+            let conteudo = "<h3>📚 Histórico de Estudos</h3><br>";
+            let agrupado = {};
+
+            // Agrupar por data
+            historico.forEach(item => {
+                if (!agrupado[item.data]) {
+                    agrupado[item.data] = [];
+                }
+                agrupado[item.data].push(item);
+            });
+
+            // Montar HTML organizado (mais recente primeiro)
+            Object.keys(agrupado).reverse().forEach(data => {
+
+                conteudo += `
+            <div class="grupo-data">
+                <h3>📅 ${data}</h3>
+        `;
+
+                agrupado[data].forEach(item => {
+                    conteudo += `
+                <div class="card-historico">
+                    📘 ${item.materia}
+                </div>
+            `;
+                });
+
+                conteudo += `</div>`;
+            });
+
+            mostrarModalPersonalizado(conteudo);
+        }
+
+        /* =========================
+           RESET
+        ========================= */
+
+        function resetar() {
+            if (confirm("Tem certeza que deseja resetar TODOS os dados?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+
+        /* =========================
+           INICIALIZAÇÃO
+        ========================= */
+
+        verificarMudancaSemana();
+        verificarMudancaMes();
+        mostrarMateria();
+        atualizarDashboard();
+
+    </script>
+
+</body>
+
+</html>
